@@ -1,4 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 *.objet linguist-detectable=true
-*.objet linguist-language=C
+*.objet linguist-language=Python
