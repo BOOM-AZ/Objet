@@ -1,0 +1,6 @@
+double sum = 1;
+
+while (sum < 100) {
+    print(sum);
+    sum = sum + sum;
+}
