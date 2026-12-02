@@ -1,0 +1,105 @@
+int token_count = 0;
+int pos = 0;
+
+while (token_count < 1000) {
+
+    if (token_count == 1) {
+        print(token_count);
+    }
+    if (token_count == 2) {
+        print(token_count);
+    }
+    if (token_count == 3) {
+        print(token_count);
+    }
+    if (token_count == 4) {
+        print(token_count);
+    }
+    if (token_count == 5) {
+        print(token_count);
+    }
+    if (token_count == 6) {
+        print(token_count);
+    }
+    if (token_count == 7) {
+        print(token_count);
+    }
+    if (token_count == 8) {
+        print(token_count);
+    }
+    if (token_count == 9) {
+        print(token_count);
+    }
+    if (token_count == 10) {
+        print(token_count);
+    }
+    if (token_count == 11) {
+        print(token_count);
+    }
+    if (token_count == 12) {
+        print(token_count);
+    }
+    if (token_count == 13) {
+        print(token_count);
+    }
+    if (token_count == 14) {
+        print(token_count);
+    }
+    if (token_count == 15) {
+        print(token_count);
+    }
+    if (token_count == 16) {
+        print(token_count);
+    }
+    if (token_count == 17) {
+        print(token_count);
+    }
+    if (token_count == 18) {
+        print(token_count);
+    }
+    if (token_count == 19) {
+        print(token_count);
+    }
+    if (token_count == 20) {
+        print(token_count);
+    }
+    if (token_count == 21) {
+        print(token_count);
+    }
+    if (token_count == 22) {
+        print(token_count);
+    }
+    if (token_count == 23) {
+        print(token_count);
+    }
+    if (token_count == 24) {
+        print(token_count);
+    }
+    if (token_count == 25) {
+        print(token_count);
+    }
+    if (token_count == 26) {
+        print(token_count);
+    }
+    if (token_count == 27) {
+        print(token_count);
+    }
+    if (token_count == 28) {
+        print(token_count);
+    }
+    if (token_count == 29) {
+        print(token_count);
+    }
+    if (token_count == 30) {
+        print(token_count);
+    }
+
+    if (token_count > 30) {
+        token_count = token_count * 2;
+        print(token_count);
+    }
+
+    if (token_count <= 30) {
+        token_count = token_count + 1;
+    }
+}

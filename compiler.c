@@ -1,7 +1,7 @@
 /*
 
 clang compiler.c -o objetCompiler
-./objetCompiler m.objet
+./objetCompiler compiler.objet
 ./objet.out
 
 */
