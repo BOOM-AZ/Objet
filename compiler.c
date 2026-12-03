@@ -94,7 +94,26 @@ void tokenize(const char *src) {
         {
             i++;
             continue;
+        } 
+
+        // check comment
+        if (src[i] == '/' && src[i + 1] == '/') {
+            while (src[i] != '\n' && src[i] != '\0') {
+                i++;
+            }
+            continue;
+        } 
+        // check multi-line comment
+        else if (src[i] == '/' && src[i + 1] == '*') {
+            i += 2;
+            while (!(src[i] == '*' && src[i + 1] == '/') && src[i] != '\0') {
+                i++;
+            }
+            if (src[i] == '*') i += 2;
+            continue;
         }
+
+        
 
         if (src[i] == '=' && src[i + 1] == '=') {
             TOKENS[token_count++] = (TOKEN){TOK_DOUBLEEQUALS, "=="};

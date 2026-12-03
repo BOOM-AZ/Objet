@@ -1,3 +1,4 @@
+// this is a comment
 int add(int a, int b);
 
 int main() {
@@ -6,5 +7,9 @@ int main() {
 }
 
 int add(int a, int b) {
+    /*
+        Also a comment but..
+        MULTI-line
+    */
     return a + b;
 }
