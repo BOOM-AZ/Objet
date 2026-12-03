@@ -47,10 +47,13 @@ typedef enum {
     TOK_FALSE,
 
     TOK_DOUBLE,
-
     TOK_PRINT,
     TOK_INT,
     TOK_EQUALS,
+    
+    TOK_RETURN,
+    TOK_VOID,
+    TOK_COMMA,
 
     TOK_NAME,
     
@@ -61,6 +64,9 @@ typedef struct {
     TOKENTYPE type;
     char text[256];
 } TOKEN;
+
+// int test(int a, int b) { return a + b; }
+// int test = 0;
 
 TOKEN TOKENS[1000];
 int token_count = 0;
@@ -157,6 +163,13 @@ void tokenize(const char *src) {
             TOKENS[token_count++] = (TOKEN){TOK_RBRACE, "}"};
             i++;
         }
+        // check for COMMA
+        else if (src[i] == ',') 
+        {
+            TOKENS[token_count++] = (TOKEN){TOK_COMMA, ","};
+            i++;
+        }
+
         // all for these tcheck for numerical operators
         // check PLUS
         else if (src[i] == '+') 
@@ -224,6 +237,10 @@ void tokenize(const char *src) {
                 t.type = TOK_PRINT;
             } else if (strcmp(t.text, "int") == 0) {
                 t.type = TOK_INT;
+            } else if (strcmp(t.text, "double") == 0) {
+                t.type = TOK_DOUBLE;
+            } else if (strcmp(t.text, "void") == 0) {
+                t.type = TOK_VOID;
             } else if (strcmp(t.text, "bool") == 0) {
                 t.type = TOK_BOOL;
             } else if (strcmp(t.text, "true") == 0) {
@@ -236,8 +253,8 @@ void tokenize(const char *src) {
                 t.type = TOK_WHILE;
             } else if (strcmp(t.text, "else") == 0) {
                 t.type = TOK_ELSE;
-            } else if (strcmp(t.text, "double") == 0) {
-                t.type = TOK_DOUBLE;
+            } else if (strcmp(t.text, "return") == 0) {
+                t.type = TOK_RETURN;
             }
                         
             TOKENS[token_count++] = t;
@@ -280,7 +297,27 @@ void parse_term(FILE *out_c) {
             parse_expression(out_c);
         expect(TOK_RPAREN);
         fprintf(out_c, ")");
-    } else if (tok.type == TOK_NUMBER || tok.type == TOK_NAME || tok.type == TOK_TRUE || tok.type || TOK_FALSE) {
+    }
+    else if (tok.type == TOK_NAME) {
+        pos++;
+        fprintf(out_c, "%s", tok.text);
+
+        // check if func call
+        if (peek().type == TOK_LPAREN) {
+            expect(TOK_LPAREN);
+            fprintf(out_c, "(");
+            while (peek().type != TOK_RPAREN && peek().type != TOK_EOF) {
+                parse_expression(out_c);
+                if (peek().type == TOK_COMMA) {
+                    expect(TOK_COMMA);
+                    fprintf(out_c, ", ");
+                }
+            }
+            expect(TOK_RPAREN);
+            fprintf(out_c, ")");
+        }
+    } 
+    else if (tok.type == TOK_NUMBER || tok.type == TOK_NAME || tok.type == TOK_TRUE || tok.type || TOK_FALSE) {
         pos++;
         fprintf(out_c, "%s", tok.text);
     } else {
@@ -309,6 +346,20 @@ void parse_expression(FILE *out_c) {
     }
 }
 
+int is_type(TOKENTYPE type) {
+    return type == TOK_INT || type == TOK_DOUBLE || 
+           type == TOK_BOOL || type == TOK_VOID;
+}
+
+void parse_return(FILE *out_c) {
+    expect(TOK_RETURN);
+    fprintf(out_c, "    return ");
+    if (peek().type != TOK_SEMICOLON) {
+        parse_expression(out_c);
+    }
+    fprintf(out_c, ";\n");
+    expect(TOK_SEMICOLON);
+}
 
 void parse_statement(FILE *out_c);
 
@@ -328,6 +379,55 @@ void parse_print(FILE *out_c) {
 
     expect(TOK_RPAREN);
     expect(TOK_SEMICOLON);
+}
+
+void parse_function(FILE *out_c) {
+    TOKEN return_type = peek();
+    if (is_type(return_type.type)) {
+        pos++;
+    } else {
+        printf("Syntax Error. Expected a return type.\n");
+        exit(1);
+    }
+    
+    TOKEN func_name = peek();
+    expect(TOK_NAME);
+    expect(TOK_LPAREN);
+
+    fprintf(out_c, "%s %s(", return_type.text, func_name.text);
+
+    while (peek().type != TOK_RPAREN && peek().type != TOK_EOF) {
+        TOKEN param_type = peek();
+        pos++; 
+        TOKEN param_name = peek();
+        expect(TOK_NAME);
+
+        fprintf(out_c, "%s %s", param_type.text, param_name.text);
+
+        if (peek().type == TOK_COMMA) {
+            expect(TOK_COMMA);
+            fprintf(out_c, " , ");
+        }
+    }
+    expect(TOK_RPAREN);
+
+    if (peek().type == TOK_SEMICOLON) {
+        expect(TOK_SEMICOLON);
+        fprintf(out_c, ");\n\n");
+
+        return;
+    }
+
+    // if regular function definition
+    expect(TOK_LBRACE);
+    fprintf(out_c, ") {");
+
+    while (peek().type != TOK_RBRACE && peek().type != TOK_EOF) {
+        parse_statement(out_c);
+    }
+    expect(TOK_RBRACE);
+
+    fprintf(out_c, "}\n\n");
 }
 
 void parse_int(FILE *out_c) {
@@ -424,6 +524,15 @@ void parse_while(FILE *out_c) {
 }
 
 void parse_redefinition(FILE *out_c) {
+
+    if (TOKENS[pos + 1].type == TOK_LPAREN) {
+        fprintf(out_c, "    ");
+        parse_expression(out_c);
+        fprintf(out_c, ";\n");
+        expect(TOK_SEMICOLON);
+        return;
+    }
+
     TOKEN name = peek();
     expect(TOK_NAME);
 
@@ -453,6 +562,8 @@ void parse_statement(FILE *out_c)
         parse_while(out_c);
     } else if (peek().type == TOK_NAME) {
         parse_redefinition(out_c);
+    } else if (peek().type == TOK_RETURN) {
+        parse_return(out_c);
     } else {
         printf("Syntax Error! Unknown statement: %s\n", peek().text);
         exit(1);
@@ -461,7 +572,11 @@ void parse_statement(FILE *out_c)
 
 void parse_program(FILE *out_c) {
     while (peek().type != TOK_EOF) {
-        parse_statement(out_c);
+        if (is_type(peek().type) && TOKENS[pos + 2].type == TOK_LPAREN) {
+            parse_function(out_c);
+        } else {
+            parse_statement(out_c);
+        }
     }
 }
 
@@ -494,18 +609,17 @@ int main(int argc, char *argv[]) {
     fprintf(out_c, "    double: printf(\"%%g\\n\", x), \\\n");
     fprintf(out_c, "    char*: printf(\"%%s\\n\", x), \\\n");
     fprintf(out_c, "    const char*: printf(\"%%s\\n\", x))\n\n");
-    fprintf(out_c, "int main() {\n");
-
 
     // parse the file
     tokenize(source_code);
     parse_program(out_c);
+    //  c
+    //  c
+    //  c 
 
-    fprintf(out_c, "    return 0;\n}\n");
     fclose(out_c);
 
     int status = system("clang TEMP.c -o objet.out");
-    
     remove("TEMP.c");
 
     if (status == 0) {
